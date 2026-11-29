@@ -40,6 +40,8 @@ ______________________________________________________________________
     - [Setting up Permission](#setting-up-permission)
     - [Setting up the App](#setting-up-the-app)
 - [Changelog](#changelog)
+  - [3.1.3 - 2026-11-03](#313---2026-11-03)
+    - [Changed](#changed)
 - [Translation Status](#translation-status)
 - [Contributing](#contributing)
 
@@ -150,9 +152,22 @@ In your admin backend you'll find a new section called `Discord Announcements`.
 This is where you set all your stuff up, like the webhooks you want to ping and who
 can ping them. It's pretty straight forward, so you shouldn't have any issues. Go nuts!
 
+<!-- changelog:generated:start -->
+
 ## Changelog<a name="changelog"></a>
 
-See [CHANGELOG.md](https://github.com/ppfeufer/aa-discord-announcements/blob/master/CHANGELOG.md)
+### [3.1.3](https://github.com/ppfeufer/aa-discord-announcements/compare/v3.1.2...v3.1.3) - 2026-11-03<a name="313---2026-11-03"></a>
+
+#### Changed<a name="changed"></a>
+
+- Type hinting improved
+  - Move type hinting imports into an `if TYPE_CHECKING` block and into
+    `__lazy_modules__` for Python 3.15 later on
+- Translations updated
+
+See the [full changelog](https://github.com/ppfeufer/aa-discord-announcements/blob/master/CHANGELOG.md).
+
+<!-- changelog:generated:end -->
 
 ## Translation Status<a name="translation-status"></a>
 
