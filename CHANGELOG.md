@@ -37,6 +37,12 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [3.2.0] - 2026-12-07
+
+### Removed
+
+- Support for Python 3.11
+
 ## [3.1.3] - 2026-11-03
 
 ### Changed
@@ -512,6 +518,7 @@ Section Order:
 [3.1.1]: https://github.com/ppfeufer/aa-discord-announcements/compare/v3.1.0...v3.1.1 "v3.1.1"
 [3.1.2]: https://github.com/ppfeufer/aa-discord-announcements/compare/v3.1.1...v3.1.2 "v3.1.2"
 [3.1.3]: https://github.com/ppfeufer/aa-discord-announcements/compare/v3.1.2...v3.1.3 "v3.1.3"
-[in development]: https://github.com/ppfeufer/aa-discord-announcements/compare/v3.1.3...HEAD "In Development"
+[3.2.0]: https://github.com/ppfeufer/aa-discord-announcements/compare/v3.1.3...v3.2.0 "v3.2.0"
+[in development]: https://github.com/ppfeufer/aa-discord-announcements/compare/v3.2.0...HEAD "In Development"
 [keep a changelog]: http://keepachangelog.com/ "Keep a Changelog"
 [semantic versioning]: http://semver.org/ "Semantic Versioning"

@@ -40,8 +40,8 @@ ______________________________________________________________________
     - [Setting up Permission](#setting-up-permission)
     - [Setting up the App](#setting-up-the-app)
 - [Changelog](#changelog)
-  - [3.1.3 - 2026-11-03](#313---2026-11-03)
-    - [Changed](#changed)
+  - [3.2.0 - 2026-12-07](#320---2026-12-07)
+    - [Removed](#removed)
 - [Translation Status](#translation-status)
 - [Contributing](#contributing)
 
@@ -61,7 +61,7 @@ ______________________________________________________________________
 
 | Requirement                                             | Version constraint |
 | ------------------------------------------------------- | ------------------ |
-| Python                                                  | `>=3.11,<3.15`     |
+| Python                                                  | `>=3.12,<3.15`     |
 | [Alliance Auth](https://pypi.org/project/allianceauth/) | `>=5.2,<6`         |
 | [dhooks-lite](https://pypi.org/project/dhooks-lite/)    | `>=0.6.1`          |
 
@@ -114,7 +114,7 @@ Restart your supervisor services for AA
 Add the app to your `conf/requirements.txt`
 
 ```text
-aa-discord-announcements==3.1.3
+aa-discord-announcements==3.2.0
 ```
 
 #### Step 2: Update Your AA Settings<a name="step-2-update-your-aa-settings-1"></a>
@@ -156,14 +156,11 @@ can ping them. It's pretty straight forward, so you shouldn't have any issues. G
 
 ## Changelog<a name="changelog"></a>
 
-### [3.1.3](https://github.com/ppfeufer/aa-discord-announcements/compare/v3.1.2...v3.1.3) - 2026-11-03<a name="313---2026-11-03"></a>
+### [3.2.0](https://github.com/ppfeufer/aa-discord-announcements/compare/v3.1.3...v3.2.0) - 2026-12-07<a name="320---2026-12-07"></a>
 
-#### Changed<a name="changed"></a>
+#### Removed<a name="removed"></a>
 
-- Type hinting improved
-  - Move type hinting imports into an `if TYPE_CHECKING` block and into
-    `__lazy_modules__` for Python 3.15 later on
-- Translations updated
+- Support for Python 3.11
 
 See the [full changelog](https://github.com/ppfeufer/aa-discord-announcements/blob/master/CHANGELOG.md).
 
