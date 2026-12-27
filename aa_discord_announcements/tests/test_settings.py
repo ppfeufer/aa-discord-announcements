@@ -51,7 +51,7 @@ class TestSettings(BaseTestCase):
         :rtype:
         """
 
-        self.assertTrue(debug_enabled())
+        self.assertTrue(expr=debug_enabled())
 
     @override_settings(DEBUG=False)
     def test_debug_enabled_with_debug_false(self: "TestSettings") -> None:
@@ -62,4 +62,4 @@ class TestSettings(BaseTestCase):
         :rtype:
         """
 
-        self.assertFalse(debug_enabled())
+        self.assertFalse(expr=debug_enabled())

@@ -3,6 +3,8 @@ Test models
 """
 
 # Standard Library
+import importlib
+import warnings
 from unittest.mock import MagicMock, Mock, patch
 
 # Third Party
@@ -11,6 +13,8 @@ from requests.exceptions import HTTPError
 # Django
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
+from django.test import modify_settings
+from django.test.utils import isolate_apps
 
 # Alliance Auth
 from allianceauth.groupmanagement.models import Group
@@ -23,6 +27,54 @@ from aa_discord_announcements.models import (
     _get_discord_group_info,
 )
 from aa_discord_announcements.tests import BaseTestCase
+
+
+class TestModelsModuleImport(BaseTestCase):
+    """
+    Test DiscordUser import behavior in the models module.
+    """
+
+    @modify_settings(INSTALLED_APPS={"remove": "allianceauth.services.modules.discord"})
+    @isolate_apps("aa_discord_announcements")
+    def test_discord_service_not_installed_does_not_import_discord_user(
+        self: "TestModelsModuleImport",
+    ) -> None:
+        """
+        Test that DiscordUser is not available when the Discord service is not installed.
+
+        :return:
+        :rtype:
+        """
+
+        # AA Discord Announcements
+        import aa_discord_announcements.models as models_module
+
+        models_module.__dict__.pop("DiscordUser", None)
+
+        try:
+            with (
+                patch(
+                    "aa_discord_announcements.app_settings.discord_service_installed",
+                    return_value=False,
+                ),
+                warnings.catch_warnings(),
+            ):
+                warnings.simplefilter("ignore", RuntimeWarning)
+                reloaded_module = importlib.reload(models_module)
+
+            self.assertFalse(
+                expr=hasattr(reloaded_module, "DiscordUser"),
+            )
+        finally:
+            with (
+                patch(
+                    "aa_discord_announcements.app_settings.discord_service_installed",
+                    return_value=True,
+                ),
+                warnings.catch_warnings(),
+            ):
+                warnings.simplefilter("ignore", RuntimeWarning)
+                importlib.reload(models_module)
 
 
 class TestGetDiscordGroupInfo(BaseTestCase):
