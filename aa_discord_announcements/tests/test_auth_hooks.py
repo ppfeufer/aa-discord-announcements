@@ -108,7 +108,7 @@ class TestHooks(BaseTestCase):
             typing.TYPE_CHECKING = True
             mod = importlib.import_module(module_name)
 
-            self.assertTrue(hasattr(mod, "WSGIRequest"))
+            self.assertTrue(expr=hasattr(mod, "WSGIRequest"))
         finally:
             typing.TYPE_CHECKING = orig_flag
             if orig_module is not None:
@@ -138,7 +138,7 @@ class TestHooks(BaseTestCase):
             typing.TYPE_CHECKING = False
             mod = importlib.import_module(module_name)
 
-            self.assertFalse(hasattr(mod, "WSGIRequest"))
+            self.assertFalse(expr=hasattr(mod, "WSGIRequest"))
         finally:
             typing.TYPE_CHECKING = orig_flag
             if orig_module is not None:

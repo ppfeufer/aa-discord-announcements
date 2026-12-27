@@ -45,7 +45,7 @@ class TestAccess(BaseTestCase):
 
     def test_has_no_access(self: "TestAccess") -> None:
         """
-        Test that a user without access gets a 302
+        Test that a user without access gets a 403
         :return:
         """
 
@@ -56,7 +56,7 @@ class TestAccess(BaseTestCase):
         res = self.client.get(path=reverse(viewname="aa_discord_announcements:index"))
 
         # then
-        self.assertEqual(first=res.status_code, second=HTTPStatus.FOUND)
+        self.assertEqual(first=res.status_code, second=HTTPStatus.FORBIDDEN)
 
     def test_has_access(self: "TestAccess") -> None:
         """

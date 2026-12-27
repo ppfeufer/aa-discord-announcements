@@ -70,7 +70,7 @@ class TestIndexView(BaseTestCase):
         self: "TestIndexView",
     ) -> None:
         """
-        Test that users without the required permission are redirected when accessing the index view.
+        Test that users without the required permission receive 403.
 
         :return:
         """
@@ -79,7 +79,7 @@ class TestIndexView(BaseTestCase):
 
         res = self.client.get(path=reverse(viewname="aa_discord_announcements:index"))
 
-        self.assertEqual(first=res.status_code, second=HTTPStatus.FOUND)
+        self.assertEqual(first=res.status_code, second=HTTPStatus.FORBIDDEN)
 
     def test_index_renders_with_expected_context_when_no_webhooks(
         self: "TestIndexView",
@@ -95,16 +95,17 @@ class TestIndexView(BaseTestCase):
         res = self.client.get(path=reverse(viewname="aa_discord_announcements:index"))
 
         self.assertEqual(first=res.status_code, second=HTTPStatus.OK)
-        self.assertIn("form", res.context)
-        self.assertEqual(res.context["form"], AnnouncementForm)
-        self.assertIn("main_character", res.context)
+        self.assertIn(member="form", container=res.context)
+        self.assertEqual(first=res.context["form"], second=AnnouncementForm)
+        self.assertIn(member="main_character", container=res.context)
         self.assertEqual(
-            res.context["main_character"], self.user_with_access.profile.main_character
+            first=res.context["main_character"],
+            second=self.user_with_access.profile.main_character,
         )
-        self.assertIn("webhooks_configured", res.context)
-        self.assertFalse(res.context["webhooks_configured"])
-        self.assertIn("title", res.context)
-        self.assertEqual(res.context["title"], __title__)
+        self.assertIn(member="webhooks_configured", container=res.context)
+        self.assertFalse(expr=res.context["webhooks_configured"])
+        self.assertIn(member="title", container=res.context)
+        self.assertEqual(first=res.context["title"], second=__title__)
 
     def test_index_reports_webhooks_configured_when_unrestricted_enabled_webhook_exists(
         self: "TestIndexView",
@@ -124,7 +125,7 @@ class TestIndexView(BaseTestCase):
         res = self.client.get(path=reverse(viewname="aa_discord_announcements:index"))
 
         self.assertEqual(first=res.status_code, second=HTTPStatus.OK)
-        self.assertTrue(res.context["webhooks_configured"])
+        self.assertTrue(expr=res.context["webhooks_configured"])
 
     def test_index_reports_webhooks_configured_when_restricted_to_users_group(
         self: "TestIndexView",
@@ -147,7 +148,7 @@ class TestIndexView(BaseTestCase):
         res = self.client.get(path=reverse(viewname="aa_discord_announcements:index"))
 
         self.assertEqual(first=res.status_code, second=HTTPStatus.OK)
-        self.assertTrue(res.context["webhooks_configured"])
+        self.assertTrue(expr=res.context["webhooks_configured"])
 
 
 class TestAjaxCalls(BaseTestCase):
@@ -203,7 +204,7 @@ class TestAjaxCalls(BaseTestCase):
         )
 
         # then
-        self.assertEqual(first=res.status_code, second=HTTPStatus.FOUND)
+        self.assertEqual(first=res.status_code, second=HTTPStatus.FORBIDDEN)
 
     def test_ajax_get_announcement_targets_general(self: "TestAjaxCalls") -> None:
         """
@@ -243,7 +244,7 @@ class TestAjaxCalls(BaseTestCase):
         )
 
         # then
-        self.assertEqual(first=res.status_code, second=HTTPStatus.FOUND)
+        self.assertEqual(first=res.status_code, second=HTTPStatus.FORBIDDEN)
 
     def test_ajax_get_webhooks_general(self: "TestAjaxCalls") -> None:
         """
@@ -281,7 +282,7 @@ class TestAjaxCalls(BaseTestCase):
         )
 
         # then
-        self.assertEqual(first=res.status_code, second=HTTPStatus.FOUND)
+        self.assertEqual(first=res.status_code, second=HTTPStatus.FORBIDDEN)
 
     def test_ajax_create_announcement_general(self: "TestAjaxCalls") -> None:
         """
@@ -430,11 +431,11 @@ class TestAjaxCalls(BaseTestCase):
 
         response = ajax_create_announcement(request)
 
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(json.loads(response.content)["success"])
+        self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
+        self.assertFalse(expr=json.loads(response.content)["success"])
         self.assertEqual(
-            json.loads(response.content)["message"],
-            "Form invalid. Please check your input.",
+            first=json.loads(response.content)["message"],
+            second="Form invalid. Please check your input.",
         )
 
     def no_form_data_submitted_returns_error(self: "TestAjaxCalls") -> None:
@@ -453,10 +454,11 @@ class TestAjaxCalls(BaseTestCase):
 
         response = ajax_create_announcement(request)
 
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(json.loads(response.content)["success"])
+        self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
+        self.assertFalse(expr=json.loads(response.content)["success"])
         self.assertEqual(
-            json.loads(response.content)["message"], "No form data submitted."
+            first=json.loads(response.content)["message"],
+            second="No form data submitted.",
         )
 
 
@@ -478,7 +480,8 @@ class TestViewsModuleImportBehavior(BaseTestCase):
         import aa_discord_announcements.views as views_module
 
         self.assertIn(
-            "django.core.handlers.wsgi", getattr(views_module, "__lazy_modules__", [])
+            member="django.core.handlers.wsgi",
+            container=getattr(views_module, "__lazy_modules__", []),
         )
 
     def test_importing_does_not_define_WSGIRequest_by_default(
@@ -493,7 +496,7 @@ class TestViewsModuleImportBehavior(BaseTestCase):
         # AA Discord Announcements
         import aa_discord_announcements.views as views_module
 
-        self.assertNotIn("WSGIRequest", dir(views_module))
+        self.assertNotIn(member="WSGIRequest", container=dir(views_module))
 
     def test_when_type_checking_true_imports_WSGIRequest(
         self: "TestViewsModuleImportBehavior",
@@ -513,17 +516,17 @@ class TestViewsModuleImportBehavior(BaseTestCase):
                 del sys.modules[mod_name]
 
             try:
-                mod = importlib.import_module(mod_name)
+                mod = importlib.import_module(name=mod_name)
             except Exception as e:
                 self.skipTest(
-                    f"Skipping because import under TYPE_CHECKING failed: {e}"
+                    reason=f"Skipping because import under TYPE_CHECKING failed: {e}"
                 )
 
-            self.assertIn("WSGIRequest", dir(mod))
+            self.assertIn(member="WSGIRequest", container=dir(mod))
         finally:
             typing.TYPE_CHECKING = orig_flag
 
             if mod_name in sys.modules:
                 del sys.modules[mod_name]
 
-            importlib.import_module(mod_name)
+            importlib.import_module(name=mod_name)

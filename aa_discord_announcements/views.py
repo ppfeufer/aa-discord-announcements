@@ -29,7 +29,7 @@ from aa_discord_announcements.helper.discord_webhook import send_to_discord_webh
 from aa_discord_announcements.models import PingTarget, Webhook
 from aa_discord_announcements.providers.applogger import AppLogger
 
-logger = AppLogger(get_extension_logger(__name__))
+logger = AppLogger(my_logger=get_extension_logger(name=__name__))
 
 if TYPE_CHECKING:
     # Django
@@ -37,13 +37,16 @@ if TYPE_CHECKING:
 
 
 @login_required
-@permission_required(perm="aa_discord_announcements.basic_access")
+@permission_required(
+    perm="aa_discord_announcements.basic_access",
+    raise_exception=True,
+)
 def index(request: "WSGIRequest") -> HttpResponse:
     """
     Index view
     """
 
-    logger.info(msg=f"Discord Announcements view called by user {request.user}")
+    logger.info("Discord Announcements view called by user %s", request.user)
 
     context = {
         "title": __title__,
@@ -64,7 +67,10 @@ def index(request: "WSGIRequest") -> HttpResponse:
 
 
 @login_required
-@permission_required(perm="aa_discord_announcements.basic_access")
+@permission_required(
+    perm="aa_discord_announcements.basic_access",
+    raise_exception=True,
+)
 def ajax_get_announcement_targets(request: "WSGIRequest") -> HttpResponse:
     """
     Get announcement targets for the current user
@@ -72,7 +78,7 @@ def ajax_get_announcement_targets(request: "WSGIRequest") -> HttpResponse:
     :return:
     """
 
-    logger.info(msg=f"Getting announcement targets for user {request.user}")
+    logger.info("Getting announcement targets for user %s", request.user)
 
     additional_discord_announcement_targets = (
         PingTarget.objects.filter(
@@ -92,7 +98,10 @@ def ajax_get_announcement_targets(request: "WSGIRequest") -> HttpResponse:
 
 
 @login_required
-@permission_required(perm="aa_discord_announcements.basic_access")
+@permission_required(
+    perm="aa_discord_announcements.basic_access",
+    raise_exception=True,
+)
 def ajax_get_webhooks(request: "WSGIRequest") -> HttpResponse:
     """
     Get webhooks for the current user
@@ -100,7 +109,7 @@ def ajax_get_webhooks(request: "WSGIRequest") -> HttpResponse:
     :return:
     """
 
-    logger.info(msg=f"Getting webhooks for user {request.user}")
+    logger.info("Getting webhooks for user %s", request.user)
 
     webhooks = (
         Webhook.objects.filter(
@@ -119,7 +128,10 @@ def ajax_get_webhooks(request: "WSGIRequest") -> HttpResponse:
 
 
 @login_required
-@permission_required(perm="aa_discord_announcements.basic_access")
+@permission_required(
+    perm="aa_discord_announcements.basic_access",
+    raise_exception=True,
+)
 def ajax_create_announcement(request: "WSGIRequest") -> HttpResponse:
     """
     Create the announcement
@@ -136,14 +148,14 @@ def ajax_create_announcement(request: "WSGIRequest") -> HttpResponse:
         if form.is_valid():
             logger.info(msg="Discord announcement received")
 
-            logger.debug(msg=f"Announcement form data: {form.cleaned_data}")
+            logger.debug("Announcement form data: %s", form.cleaned_data)
 
             # Get ping context
             announcement_context = get_announcement_context_from_form_data(
                 form_data=form.cleaned_data
             )
 
-            logger.debug(msg=f"Announcement context: {announcement_context}")
+            logger.debug("Announcement context: %s", announcement_context)
 
             # If we have a Discord webhook, ping it
             if announcement_context["announcement_channel"]["webhook"]:
@@ -151,7 +163,7 @@ def ajax_create_announcement(request: "WSGIRequest") -> HttpResponse:
                     announcement_context=announcement_context, user=request.user
                 )
 
-            logger.info(msg=f"Discord announcement created by user {request.user}")
+            logger.info("Discord announcement created by user %s", request.user)
 
             context["announcement_context"] = render_to_string(
                 template_name="aa_discord_announcements/partials/announcement/copy-paste-text.html",

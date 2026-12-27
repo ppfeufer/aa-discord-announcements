@@ -33,6 +33,88 @@ class TestAnnouncementContext(BaseTestCase):
 
     @patch("aa_discord_announcements.models.PingTarget.objects.get")
     @patch("aa_discord_announcements.models.Webhook.objects.get")
+    def test_handles_false_announcement_target(
+        self: "TestAnnouncementContext",
+        mock_get_webhook: MagicMock,
+        mock_get_ping_target: MagicMock,
+    ) -> None:
+        """
+        Test that a False announcement target is ignored.
+
+        :param mock_get_webhook:
+        :type mock_get_webhook:
+        :param mock_get_ping_target:
+        :type mock_get_ping_target:
+        :return:
+        :rtype:
+        """
+
+        form_data = {
+            "announcement_target": False,
+            "announcement_channel": 1,
+            "announcement_text": "Test announcement",
+        }
+
+        mock_get_webhook.return_value.url = "http://example.com/webhook"
+
+        context = get_announcement_context_from_form_data(form_data=form_data)
+
+        mock_get_ping_target.assert_not_called()
+        self.assertIsNone(obj=context["announcement_target"]["group_id"])
+        self.assertIsNone(obj=context["announcement_target"]["group_name"])
+        self.assertEqual(
+            first=context["announcement_target"]["at_mention"],
+            second="",
+        )
+        self.assertEqual(
+            first=context["announcement_channel"]["webhook"],
+            second="http://example.com/webhook",
+        )
+        self.assertEqual(
+            first=context["announcement_text"],
+            second="Test announcement",
+        )
+
+    @patch("aa_discord_announcements.models.PingTarget.objects.get")
+    @patch("aa_discord_announcements.models.Webhook.objects.get")
+    def test_handles_false_announcement_channel(
+        self: "TestAnnouncementContext",
+        mock_get_webhook: MagicMock,
+        mock_get_ping_target: MagicMock,
+    ) -> None:
+        """
+        Test that a False announcement channel is ignored.
+
+        :param mock_get_webhook:
+        :type mock_get_webhook:
+        :param mock_get_ping_target:
+        :type mock_get_ping_target:
+        :return:
+        :rtype:
+        """
+
+        form_data = {
+            "announcement_target": "@here",
+            "announcement_channel": False,
+            "announcement_text": "Test announcement",
+        }
+
+        context = get_announcement_context_from_form_data(form_data=form_data)
+
+        mock_get_ping_target.assert_not_called()
+        mock_get_webhook.assert_not_called()
+        self.assertEqual(
+            first=context["announcement_target"]["at_mention"],
+            second="@here",
+        )
+        self.assertIsNone(obj=context["announcement_channel"]["webhook"])
+        self.assertEqual(
+            first=context["announcement_text"],
+            second="Test announcement",
+        )
+
+    @patch("aa_discord_announcements.models.PingTarget.objects.get")
+    @patch("aa_discord_announcements.models.Webhook.objects.get")
     def test_gets_announcement_context_with_here_mention(
         self: "TestAnnouncementContext",
         mock_get_webhook: MagicMock,
