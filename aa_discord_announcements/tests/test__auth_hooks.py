@@ -11,37 +11,60 @@ from http import HTTPStatus
 # Django
 from django.urls import reverse
 
+# Alliance Auth
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Discord Announcements
-from aa_discord_announcements.tests import BaseTestCase
-from aa_discord_announcements.tests.utils import create_fake_user
+from aa_discord_announcements.tests import random_id
 
 
-class TestHooks(BaseTestCase):
+class TestHooks(NoSocketsTestCase):
     """
     Test the app hook into allianceauth
     """
 
-    @classmethod
-    def setUpClass(cls: "TestHooks") -> None:
-        """
-        Set up groups and users
-        """
-
-        super().setUpClass()
-
-        # User cannot access
-        cls.user_1001 = create_fake_user(
-            character_id=1001, character_name="Peter Parker"
+    def setUp(self: "TestHooks") -> None:
+        super().setUp()
+        self.user_1001 = AuthUtils.create_user(
+            username="William Riker",
+            disconnect_signals=True,
         )
-
-        # User can access
-        cls.user_1002 = create_fake_user(
-            character_id=1002,
-            character_name="Bruce Wayne",
-            permissions=["aa_discord_announcements.basic_access"],
+        AuthUtils.add_main_character_2(
+            user=self.user_1001,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
-
-        cls.html_menu = f"""
+        self.user_1002 = AuthUtils.create_user(
+            username="Jean-Luc Picard",
+            disconnect_signals=True,
+        )
+        AuthUtils.add_main_character_2(
+            user=self.user_1002,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        self.user_1002 = AuthUtils.add_permissions_to_user(
+            perms=[
+                AuthUtils.get_permission_by_name(
+                    perm="aa_discord_announcements.basic_access"
+                )
+            ],
+            user=self.user_1002,
+        )
+        self.html_menu = f"""
             <li class="d-flex flex-wrap m-2 p-2 pt-0 pb-0 mt-0 mb-0 me-0 pe-0">
                 <i class="nav-link fa-regular fa-bell fa-fw align-self-center me-3 "></i>
                 <a class="nav-link flex-fill align-self-center me-auto" href="{reverse('aa_discord_announcements:index')}">

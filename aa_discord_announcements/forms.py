@@ -15,7 +15,7 @@ from django.utils.translation import gettext_lazy as _
 
 if TYPE_CHECKING:
     # Django
-    from django.utils.functional import _StrPromise
+    from django.utils.functional import Promise
 
 
 def _get_mandatory_form_label_text(text: str) -> str:
@@ -38,12 +38,12 @@ def _get_mandatory_form_label_text(text: str) -> str:
     )
 
 
-def _get_discord_markdown_hint_text() -> "_StrPromise":
+def _get_discord_markdown_hint_text() -> "Promise":
     """
     Get the formatted help text for any field that allows Discord Markdown formatting.
 
     :return: The formatted help text with a link to Discord's Markdown guide
-    :rtype: _StrPromise
+    :rtype: Promise
     """
 
     discord_helpdesk_url = (
