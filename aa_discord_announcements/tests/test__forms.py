@@ -3,12 +3,15 @@ Tests for forms
 """
 
 # Standard Library
-import importlib
-import sys
-import typing
+import ast
+from pathlib import Path
 
 # Django
+from django.utils.functional import Promise
 from django.utils.safestring import SafeString
+
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Discord Announcements
 import aa_discord_announcements.forms as forms_module
@@ -16,13 +19,61 @@ from aa_discord_announcements.forms import (
     _get_discord_markdown_hint_text,
     _get_mandatory_form_label_text,
 )
-from aa_discord_announcements.tests import BaseTestCase
 
 
-class TestForms(BaseTestCase):
+class TestForms(NoSocketsTestCase):
     """
     Test the forms module
     """
+
+    @staticmethod
+    def _get_type_checking_node() -> ast.If:
+        source_path = Path(__file__).parents[1] / "forms.py"
+        module = ast.parse(source=source_path.read_text(encoding="utf-8"))
+
+        for node in ast.walk(module):
+            if (
+                isinstance(node, ast.If)
+                and isinstance(node.test, ast.Name)
+                and node.test.id == "TYPE_CHECKING"
+            ):
+                return node
+
+        raise AssertionError("TYPE_CHECKING block not found in forms.py")
+
+    def test_should_import_promise_when_type_checking_is_enabled(
+        self: "TestForms",
+    ) -> None:
+        node = self._get_type_checking_node()
+        namespace = {"TYPE_CHECKING": True}
+
+        exec(
+            compile(
+                source=ast.Module(body=[node], type_ignores=[]),
+                filename="aa_discord_announcements/forms.py",
+                mode="exec",
+            ),
+            namespace,
+        )
+
+        self.assertIn(member="Promise", container=namespace)
+
+    def test_should_not_import_promise_when_type_checking_is_disabled(
+        self: "TestForms",
+    ) -> None:
+        node = self._get_type_checking_node()
+        namespace = {"TYPE_CHECKING": False}
+
+        exec(
+            compile(
+                source=ast.Module(body=[node], type_ignores=[]),
+                filename="aa_discord_announcements/forms.py",
+                mode="exec",
+            ),
+            namespace,
+        )
+
+        self.assertNotIn(member="Promise", container=namespace)
 
     def test_mandatory_label_includes_text_and_required_marker(
         self: "TestForms",
@@ -126,6 +177,7 @@ class TestForms(BaseTestCase):
 
         self.assertEqual(s1, s2)
         self.assertIsInstance(s1, str)
+        self.assertIsInstance(result, Promise)
 
     def test_lazy_modules_list_contains_functional(self: "TestForms") -> None:
         """
@@ -137,46 +189,3 @@ class TestForms(BaseTestCase):
         self.assertIn(
             "django.utils.functional", getattr(forms_module, "__lazy_modules__", [])
         )
-
-    def test_importing_does_not_define_StrPromise_by_default(self: "TestForms") -> None:
-        """
-        Test that importing the forms module does not define _StrPromise in its namespace by default.
-
-        :return:
-        """
-
-        # By default TYPE_CHECKING is False; the name _StrPromise should not be present
-        self.assertNotIn("_StrPromise", dir(forms_module))
-
-    def test_when_type_checking_true_imports_StrPromise(self: "TestForms") -> None:
-        """
-        Test that when typing.TYPE_CHECKING is True, importing the forms module defines _StrPromise in its namespace.
-
-        :return:
-        """
-
-        forms_name = "aa_discord_announcements.forms"
-        orig_flag = typing.TYPE_CHECKING
-
-        try:
-            typing.TYPE_CHECKING = True
-
-            if forms_name in sys.modules:
-                del sys.modules[forms_name]
-
-            try:
-                mod = importlib.import_module(forms_name)
-            except ImportError as e:
-                self.skipTest(
-                    f"Skipping because import under TYPE_CHECKING failed: {e}"
-                )
-
-            self.assertIn("_StrPromise", dir(mod))
-        finally:
-            typing.TYPE_CHECKING = orig_flag
-            # reload original module state
-
-            if forms_name in sys.modules:
-                del sys.modules[forms_name]
-
-            importlib.import_module(forms_name)

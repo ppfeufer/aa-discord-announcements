@@ -16,43 +16,62 @@ from django.urls import reverse
 
 # Alliance Auth
 from allianceauth.groupmanagement.models import Group
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Discord Announcements
 from aa_discord_announcements import __title__
 from aa_discord_announcements.forms import AnnouncementForm
 from aa_discord_announcements.models import Webhook
-
-# Local
-from aa_discord_announcements.tests import BaseTestCase
-from aa_discord_announcements.tests.utils import create_fake_user
+from aa_discord_announcements.tests import random_id
 from aa_discord_announcements.views import ajax_create_announcement
 
 
-class TestIndexView(BaseTestCase):
+class TestIndexView(NoSocketsTestCase):
     """
     Test the index view of the aa_discord_announcements app.
     """
 
-    @classmethod
-    def setUpClass(cls: "TestIndexView") -> None:
-        """
-        Set up groups and users for testing.
-
-        :return:
-        """
-
-        super().setUpClass()
-
-        cls.group = Group.objects.create(name="Superhero")
-
-        cls.user_no_access = create_fake_user(
-            character_id=1001, character_name="Peter Parker"
+    def setUp(self: "TestIndexView") -> None:
+        super().setUp()
+        self.group = Group.objects.create(name="Starfleet Officers")
+        self.user_no_access = AuthUtils.create_user(
+            username="William Riker",
+            disconnect_signals=True,
         )
-
-        cls.user_with_access = create_fake_user(
-            character_id=1002,
-            character_name="Bruce Wayne",
-            permissions=["aa_discord_announcements.basic_access"],
+        AuthUtils.add_main_character_2(
+            user=self.user_no_access,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        self.user_with_access = AuthUtils.create_user(
+            username="Jean-Luc Picard",
+            disconnect_signals=True,
+        )
+        AuthUtils.add_main_character_2(
+            user=self.user_with_access,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        self.user_with_access = AuthUtils.add_permissions_to_user(
+            perms=[
+                AuthUtils.get_permission_by_name(
+                    perm="aa_discord_announcements.basic_access"
+                )
+            ],
+            user=self.user_with_access,
         )
 
     def test_index_redirects_for_unauthenticated_users(self: "TestIndexView") -> None:
@@ -151,39 +170,56 @@ class TestIndexView(BaseTestCase):
         self.assertTrue(expr=res.context["webhooks_configured"])
 
 
-class TestAjaxCalls(BaseTestCase):
+class TestAjaxCalls(NoSocketsTestCase):
     """
     Test access to ajax calls
     """
-
-    @classmethod
-    def setUpClass(cls: "TestAjaxCalls") -> None:
-        """
-        Set up groups and users
-        """
-
-        super().setUpClass()
-
-        cls.group = Group.objects.create(name="Superhero")
-
-        # User cannot access aa_discord_announcements
-        cls.user_1001 = create_fake_user(
-            character_id=1001, character_name="Peter Parker"
-        )
-
-        # User can access aa_discord_announcements
-        cls.user_1002 = create_fake_user(
-            character_id=1002,
-            character_name="Bruce Wayne",
-            permissions=["aa_discord_announcements.basic_access"],
-        )
 
     def setUp(self: "TestAjaxCalls") -> None:
         """
         Setup
         """
-
+        super().setUp()
         self.factory = RequestFactory()
+        self.group = Group.objects.create(name="Starfleet Officers")
+        self.user_1001 = AuthUtils.create_user(
+            username="William Riker",
+            disconnect_signals=True,
+        )
+        AuthUtils.add_main_character_2(
+            user=self.user_1001,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        self.user_1002 = AuthUtils.create_user(
+            username="Jean-Luc Picard",
+            disconnect_signals=True,
+        )
+        AuthUtils.add_main_character_2(
+            user=self.user_1002,
+            name="Jean-Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+        self.user_1002 = AuthUtils.add_permissions_to_user(
+            perms=[
+                AuthUtils.get_permission_by_name(
+                    perm="aa_discord_announcements.basic_access"
+                )
+            ],
+            user=self.user_1002,
+        )
 
     def test_ajax_get_announcement_targets_no_access(self: "TestAjaxCalls") -> None:
         """
@@ -438,7 +474,7 @@ class TestAjaxCalls(BaseTestCase):
             second="Form invalid. Please check your input.",
         )
 
-    def no_form_data_submitted_returns_error(self: "TestAjaxCalls") -> None:
+    def test_no_form_data_submitted_returns_error(self: "TestAjaxCalls") -> None:
         """
         Test ajax call to create an announcement returns an error if no form data is submitted
 
@@ -446,7 +482,7 @@ class TestAjaxCalls(BaseTestCase):
         :rtype:
         """
 
-        request = self.factory.post(
+        request = self.factory.get(
             path=reverse(viewname="aa_discord_announcements:ajax_create_announcement"),
             content_type="application/json",
         )
@@ -462,7 +498,7 @@ class TestAjaxCalls(BaseTestCase):
         )
 
 
-class TestViewsModuleImportBehavior(BaseTestCase):
+class TestViewsModuleImportBehavior(NoSocketsTestCase):
     """
     Test the import behavior of the views module, specifically regarding lazy imports and type checking.
     """

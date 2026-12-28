@@ -6,14 +6,14 @@ from django.contrib import admin
 
 # Alliance Auth
 from allianceauth.groupmanagement.models import Group
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Discord Announcements
 from aa_discord_announcements.admin import PingTargetAdmin, WebhookAdmin
 from aa_discord_announcements.models import PingTarget, Webhook
-from aa_discord_announcements.tests import BaseTestCase
 
 
-class TestPingTargetAdmin(BaseTestCase):
+class TestPingTargetAdmin(NoSocketsTestCase):
     """
     Test the PingTargetAdmin class
     """
@@ -34,11 +34,11 @@ class TestPingTargetAdmin(BaseTestCase):
         :rtype:
         """
 
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         ping_target = PingTarget.objects.create(name=group)
         admin_instance = PingTargetAdmin(PingTarget, admin.site)
 
-        self.assertEqual(admin_instance._name(ping_target), "Test Group")
+        self.assertEqual(admin_instance._name(ping_target), "Starfleet Command")
 
     @patch(
         "aa_discord_announcements.models._get_discord_group_info",
@@ -54,13 +54,15 @@ class TestPingTargetAdmin(BaseTestCase):
         :rtype:
         """
 
-        group1 = Group.objects.create(name="Group 1")
-        group2 = Group.objects.create(name="Group 2")
+        group1 = Group.objects.create(name="Starfleet Command")
+        group2 = Group.objects.create(name="Klingon High Council")
         ping_target = PingTarget.objects.create(name=group1)
         ping_target.restricted_to_group.add(group2)
         admin_instance = PingTargetAdmin(PingTarget, admin.site)
 
-        self.assertEqual(admin_instance._restricted_to_group(ping_target), "Group 2")
+        self.assertEqual(
+            admin_instance._restricted_to_group(ping_target), "Klingon High Council"
+        )
 
     @patch(
         "aa_discord_announcements.models._get_discord_group_info",
@@ -76,14 +78,14 @@ class TestPingTargetAdmin(BaseTestCase):
         :rtype:
         """
 
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         ping_target = PingTarget.objects.create(name=group)
         admin_instance = PingTargetAdmin(PingTarget, admin.site)
 
         self.assertIsNone(admin_instance._restricted_to_group(ping_target))
 
 
-class TestWebhookAdmin(BaseTestCase):
+class TestWebhookAdmin(NoSocketsTestCase):
     """
     Test the WebhookAdmin class
     """
@@ -104,7 +106,7 @@ class TestWebhookAdmin(BaseTestCase):
         :rtype:
         """
 
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         webhook = Webhook.objects.create(
             name="Test Webhook", url="https://discord.com/api/webhooks/123456/abcdef"
         )
@@ -129,7 +131,7 @@ class TestWebhookAdmin(BaseTestCase):
         :rtype:
         """
 
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         webhook = Webhook.objects.create(
             name="Test Webhook", url="https://discord.com/api/webhooks/123456/abcdef"
         )
@@ -157,8 +159,8 @@ class TestWebhookAdmin(BaseTestCase):
         :rtype:
         """
 
-        group1 = Group.objects.create(name="Group 1")
-        group2 = Group.objects.create(name="Group 2")
+        group1 = Group.objects.create(name="Starfleet Command")
+        group2 = Group.objects.create(name="Klingon High Council")
         webhook = Webhook.objects.create(
             name="Test Webhook",
             url="https://discord.com/api/webhooks/123456/abcdef",
@@ -166,8 +168,10 @@ class TestWebhookAdmin(BaseTestCase):
         webhook.restricted_to_group.add(group1, group2)
         admin_instance = WebhookAdmin(Webhook, admin.site)
 
-        self.assertEqual(
-            admin_instance._restricted_to_group(webhook), "Group 1, Group 2"
+        restricted_groups = admin_instance._restricted_to_group(webhook).split(", ")
+        self.assertCountEqual(
+            first=restricted_groups,
+            second=["Starfleet Command", "Klingon High Council"],
         )
 
     @patch(

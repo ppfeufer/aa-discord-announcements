@@ -5,23 +5,17 @@ Test checks for installed modules we might use
 # Django
 from django.test import modify_settings
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Discord Announcements
 from aa_discord_announcements.app_settings import discord_service_installed
-from aa_discord_announcements.tests import BaseTestCase
 
 
-class TestModulesInstalled(BaseTestCase):
+class TestModulesInstalled(NoSocketsTestCase):
     """
     Test for installed modules
     """
-
-    @classmethod
-    def setUpClass(cls: "TestModulesInstalled") -> None:
-        """
-        Set up groups and users
-        """
-
-        super().setUpClass()
 
     @modify_settings(INSTALLED_APPS={"remove": "allianceauth.services.modules.discord"})
     def test_for_discord_service_installed_when_not_installed(

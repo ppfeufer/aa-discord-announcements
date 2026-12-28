@@ -5,15 +5,17 @@ Test the settings
 # Django
 from django.test import modify_settings, override_settings
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA Discord Announcements
 from aa_discord_announcements.app_settings import (
     debug_enabled,
     discord_service_installed,
 )
-from aa_discord_announcements.tests import BaseTestCase
 
 
-class TestSettings(BaseTestCase):
+class TestSettings(NoSocketsTestCase):
     """
     Test the settings
     """

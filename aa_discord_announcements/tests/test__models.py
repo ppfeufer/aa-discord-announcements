@@ -18,6 +18,7 @@ from django.test.utils import isolate_apps
 
 # Alliance Auth
 from allianceauth.groupmanagement.models import Group
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Discord Announcements
 from aa_discord_announcements.models import (
@@ -26,10 +27,9 @@ from aa_discord_announcements.models import (
     Webhook,
     _get_discord_group_info,
 )
-from aa_discord_announcements.tests import BaseTestCase
 
 
-class TestModelsModuleImport(BaseTestCase):
+class TestModelsModuleImport(NoSocketsTestCase):
     """
     Test DiscordUser import behavior in the models module.
     """
@@ -77,7 +77,7 @@ class TestModelsModuleImport(BaseTestCase):
                 importlib.reload(models_module)
 
 
-class TestGetDiscordGroupInfo(BaseTestCase):
+class TestGetDiscordGroupInfo(NoSocketsTestCase):
     """
     Test _get_discord_group_info function
     """
@@ -185,7 +185,7 @@ class TestGetDiscordGroupInfo(BaseTestCase):
             _get_discord_group_info(mock_group)
 
 
-class TestGeneralModel(BaseTestCase):
+class TestGeneralModel(NoSocketsTestCase):
     """
     Test General model
     """
@@ -227,7 +227,7 @@ class TestGeneralModel(BaseTestCase):
         self.assertEqual(general._meta.default_permissions, ())
 
 
-class TestPingTargetModel(BaseTestCase):
+class TestPingTargetModel(NoSocketsTestCase):
     """
     Test the PingTarget model
     """
@@ -253,7 +253,7 @@ class TestPingTargetModel(BaseTestCase):
         """
 
         mock_get_discord_group_info.return_value = {"id": "123456789"}
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         ping_target = PingTarget(name=group)
         ping_target.save()
 
@@ -274,7 +274,7 @@ class TestPingTargetModel(BaseTestCase):
         :rtype:
         """
 
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         ping_target = PingTarget(name=group)
 
         with self.assertRaises(ValidationError):
@@ -303,7 +303,7 @@ class TestPingTargetModel(BaseTestCase):
         :rtype:
         """
 
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         ping_target = PingTarget(name=group)
         with self.assertRaises(ValidationError):
             ping_target.save()
@@ -329,7 +329,7 @@ class TestPingTargetModel(BaseTestCase):
         """
 
         mock_get_discord_group_info.return_value = {"id": "123456789"}
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         ping_target = PingTarget(name=group)
         ping_target.clean()
 
@@ -348,7 +348,7 @@ class TestPingTargetModel(BaseTestCase):
         :rtype:
         """
 
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         ping_target = PingTarget(name=group)
 
         with self.assertRaises(ValidationError):
@@ -377,7 +377,7 @@ class TestPingTargetModel(BaseTestCase):
         :rtype:
         """
 
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         ping_target = PingTarget(name=group)
 
         with self.assertRaises(ValidationError):
@@ -393,13 +393,13 @@ class TestPingTargetModel(BaseTestCase):
         :rtype:
         """
 
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         ping_target = PingTarget(name=group)
 
         self.assertEqual(first=str(ping_target), second=group.name)
 
 
-class TestWebhookModel(BaseTestCase):
+class TestWebhookModel(NoSocketsTestCase):
     """
     Test the Webhook model
     """
@@ -473,7 +473,7 @@ class TestWebhookModel(BaseTestCase):
         :rtype:
         """
 
-        group = Group.objects.create(name="Test Group")
+        group = Group.objects.create(name="Starfleet Command")
         webhook = Webhook.objects.create(
             name="Test Channel", url="https://discord.com/api/webhooks/123456/abcdef"
         )
