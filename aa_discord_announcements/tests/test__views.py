@@ -23,7 +23,7 @@ from allianceauth.utils.testing import NoSocketsTestCase
 from aa_discord_announcements import __title__
 from aa_discord_announcements.forms import AnnouncementForm
 from aa_discord_announcements.models import Webhook
-from aa_discord_announcements.tests import random_id
+from aa_discord_announcements.tests.fixtures.randomise import random_id
 from aa_discord_announcements.views import ajax_create_announcement
 
 
