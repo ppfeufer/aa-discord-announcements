@@ -16,7 +16,7 @@ from allianceauth.tests.auth_utils import AuthUtils
 from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA Discord Announcements
-from aa_discord_announcements.tests import random_id
+from aa_discord_announcements.tests.fixtures.randomise import random_id
 
 
 class TestHooks(NoSocketsTestCase):
