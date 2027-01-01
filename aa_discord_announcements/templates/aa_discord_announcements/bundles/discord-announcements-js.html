@@ -1,5 +1,5 @@
-{% load aa_discord_announcements static %}
+{% load aa_sri static %}
 
 {% with aa_discord_announcements_js="aa_discord_announcements/javascript/aa-discord-announcements.min.js" %}
-    <script src="{% static aa_discord_announcements_js %}"{% discord_announcements_sri aa_discord_announcements_js %}></script>
+    <script src="{% static aa_discord_announcements_js %}"{% aa_sri aa_discord_announcements_js %}></script>
 {% endwith %}
